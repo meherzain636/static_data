@@ -1,0 +1,27 @@
+name: Metro schedule bridge
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send:
+    name: Parse schedule and send
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install parser dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch, parse, and post the schedule
+        env:
+          GTFS_SUBWAY_URL: ${{ secrets.GTFS_SUBWAY_URL }}
+          METRO_INGEST_URL: ${{ secrets.METRO_INGEST_URL }}
+          METRO_INGEST_TOKEN: ${{ secrets.METRO_INGEST_TOKEN }}
+        run: python parse_schedule.py
